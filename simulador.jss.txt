@@ -1,0 +1,106 @@
+/* --- 1. O MAPA DA HISTÓRIA (OS ESTADOS) --- */
+// É a mesma estrutura do Python, mas em sintaxe de Objeto JavaScript
+
+const cenas = {
+    'inicio': {
+        'texto': 'Você está no plantão. Uma paciente de 34 anos entra com dor abdominal aguda em Fossa Ilíaca Direita (FID).',
+        'opcoes': [
+            {'texto_opcao': 'Iniciar anamnese detalhada.', 'proxima_cena': 'anamnese_q1'},
+            {'texto_opcao': 'Verificar sinais vitais imediatamente.', 'proxima_cena': 'sinais_vitais'}
+        ]
+    },
+
+    'sinais_vitais': {
+        'texto': 'A enfermeira afere os sinais: PA 90/60 mmHg, FC 115 bpm, FR 22, SatO2 98%, Temp 37.8°C. A paciente está pálida e sudoreica.',
+        'opcoes': [
+            {'texto_opcao': 'Sinais de instabilidade. Iniciar acesso venoso e correr para sala de emergência.', 'proxima_cena': 'emergencia_instavel'},
+            {'texto_opcao': 'Parece ansiedade. Continuar com a anamnese na sala de consulta.', 'proxima_cena': 'anamnese_erro'}
+        ]
+    },
+
+    'anamnese_q1': {
+        'texto': 'Você inicia a anamnese. Paciente está alerta, orientada, PA 110/70, FC 88. Ela relata que a dor começou há 12h e piorou. DUM (Data da Última Menstruação) foi há 6 semanas.',
+        'opcoes': [
+            {'texto_opcao': 'Suspeitar de gravidez ectópica. Solicitar Beta-hCG e USG transvaginal.', 'proxima_cena': 'fim_generico'},
+            {'texto_opcao': 'Ainda parece apendicite. Solicitar Hemograma e TC de abdome.', 'proxima_cena': 'fim_generico'}
+        ]
+    },
+
+    'anamnese_erro': {
+        'texto': 'Você ignora os sinais vitais e começa a perguntar sobre a dieta da paciente. Ela subitamente perde a consciência.',
+        'opcoes': [
+            {'texto_opcao': 'Fim da Simulação (Decisão Incorreta).', 'proxima_cena': 'fim'}
+        ]
+    },
+
+    'emergencia_instavel': {
+        'texto': 'Na sala de emergência, você obtém acesso venoso calibroso e inicia reposição volêmica. O USG FAST à beira-leito mostra líquido livre na cavidade abdominal. Provável Gravidez Ectópica Rota.',
+        'opcoes': [
+            {'texto_opcao': 'Fim da Simulação (Decisão Correta).', 'proxima_cena': 'fim'}
+        ]
+    },
+    
+    'fim_generico': {
+        'texto': 'O caso foi encaminhado para exames e a investigação continuará.',
+        'opcoes': [
+            {'texto_opcao': 'Reiniciar Simulação.', 'proxima_cena': 'inicio'}
+        ]
+    },
+
+    'fim': {
+        'texto': 'A simulação terminou.',
+        'opcoes': [
+            {'texto_opcao': 'Reiniciar Simulação.', 'proxima_cena': 'inicio'}
+        ]
+    }
+};
+
+/* --- 2. O MOTOR DO SIMULADOR (A LÓGICA) --- */
+
+// Pega as referências dos elementos do HTML
+const textoCenaElemento = document.getElementById('texto-cena');
+const opcoesContainerElemento = document.getElementById('opcoes-container');
+
+/**
+ * Função principal que atualiza a tela com a cena atual.
+ * @param {string} idCena - O ID da cena para mostrar (ex: 'inicio', 'sinais_vitais')
+ */
+function mostrarCena(idCena) {
+    // 1. Encontra a cena no nosso "mapa"
+    const cena = cenas[idCena];
+
+    // 2. Atualiza o texto da situação no HTML
+    textoCenaElemento.innerText = cena.texto;
+
+    // 3. Limpa os botões da cena anterior
+    // Sem isso, os botões antigos continuariam na tela
+    opcoesContainerElemento.innerHTML = '';
+
+    // 4. Cria e adiciona os novos botões de opção
+    cena.opcoes.forEach(opcao => {
+        // Cria um elemento <button>
+        const botao = document.createElement('button');
+        
+        // Adiciona o texto ao botão
+        botao.innerText = opcao.texto_opcao;
+        
+        // Adiciona a classe CSS para o estilo
+        botao.classList.add('botao-opcao');
+        
+        // **A MÁGICA:** Diz ao botão o que fazer quando clicado
+        // Ele vai chamar esta mesma função (mostrarCena) com o ID da próxima cena
+        botao.addEventListener('click', () => {
+            mostrarCena(opcao.proxima_cena);
+        });
+
+        // Adiciona o botão na tela
+        opcoesContainerElemento.appendChild(botao);
+    });
+}
+
+// --- PONTO DE PARTIDA ---
+// Espera o HTML ser totalmente carregado antes de iniciar o script
+document.addEventListener('DOMContentLoaded', () => {
+    // Inicia o simulador mostrando a cena 'inicio'
+    mostrarCena('inicio');
+});
